@@ -8,6 +8,7 @@ function createCard(subscription) {
   const cycle = subscription.billingCycle === 'monthly' ? 'kk' : 'vuosi';
   const date = new Date(subscription.nextPaymentDate).toLocaleDateString('fi-FI');
   const menuId = 'menu-' + subscription.id; // у каждой карточки свое меню
+  const yearly = subscription.billingCycle === 'monthly' ? subscription.price * 12 : subscription.price;
 
   // popover открывается сам через popovertarget, js не нужен
   card.innerHTML = `
@@ -15,6 +16,11 @@ function createCard(subscription) {
     <h2>${subscription.name}</h2>
     <p>${subscription.price} € / ${cycle}</p>
     <p>Seuraava maksu: ${date}</p>
+    <details>
+      <summary>Lisätietoja</summary>
+      <p>Kategoria: ${subscription.category}</p>
+      <p>Vuodessa: ${yearly.toFixed(2)} €</p>
+    </details>
     <div class="menu" id="${menuId}" popover>
       <button class="edit-btn">Muokkaa</button>
       <button class="del-btn">Poista</button>
@@ -41,10 +47,26 @@ function showSubscriptions(subscriptions) {
     });
 }
 
+// поиск и фильтр
+const search = document.querySelector('#search');
+const filter = document.querySelector('#filter');
+let allSubs = []; // все подписки с сервера, фильтрую уже их
+
+function filterList() {
+  const text = search.value.toLowerCase();
+  const result = allSubs.filter(function(sub) {
+    return sub.name.toLowerCase().includes(text) && (filter.value === '' || sub.category === filter.value);
+  });
+  showSubscriptions(result);
+}
+
+search.addEventListener('input', filterList);
+filter.addEventListener('change', filterList);
+
 async function init() {
   try {
-    const subscriptions = await fetchSubscriptions();
-    showSubscriptions(subscriptions);
+    allSubs = await fetchSubscriptions();
+    filterList();
   } catch (error) {
     // server is off or answered with error
     errorBox.textContent = 'Palvelimeen ei saada yhteyttä. Käynnistä palvelin ja päivitä sivu.';
@@ -69,7 +91,8 @@ form.addEventListener('submit', async function(event) {
 
   try {
     const saved = await createSubscription(newSubscription);
-    list.append(createCard(saved));
+    allSubs.push(saved);
+    filterList();
     form.reset();
   } catch (error) {
     errorBox.textContent = 'Tilauksen lisääminen epäonnistui.';

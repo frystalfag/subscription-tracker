@@ -65,6 +65,21 @@
       </section>
 
       <p id="error" class="error" role="alert" hidden></p>
+      <div class="filters">
+        <label for="search">Hae</label>
+        <input type="search" id="search" />
+
+        <label for="filter">Kategoria</label>
+        <select id="filter">
+          <option value="">Kaikki</option>
+          <option value="Viihde">Viihde</option>
+          <option value="Musiikki">Musiikki</option>
+          <option value="Urheilu">Urheilu</option>
+          <option value="Työ">Työ</option>
+          <option value="Muu">Muu</option>
+        </select>
+      </div>
+
       <div id="subscription-list" class="card-list"></div>
 
       <dialog id="edit-dialog">
