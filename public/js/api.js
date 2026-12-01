@@ -27,6 +27,14 @@ async function updateSubscription(id, data) {
     return await response.json();
 }
 
+async function deleteSubscription(id) {
+    const response = await fetch(API_URL + "/" + id, { method: "DELETE" });
+
+    if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+    }
+}
+
 async function createSubscription(subscription) {
     const response = await fetch(API_URL, {
         method: "POST",

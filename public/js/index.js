@@ -5,44 +5,31 @@ function createCard(subscription) {
   const card = document.createElement('div');
   card.classList.add('card');
 
-  const title = document.createElement('h2');
-  title.textContent = subscription.name;
-
-  const price = document.createElement('p');
   const cycle = subscription.billingCycle === 'monthly' ? 'kk' : 'vuosi';
-  price.textContent = `${subscription.price} € / ${cycle}`;
+  const date = new Date(subscription.nextPaymentDate).toLocaleDateString('fi-FI');
+  const menuId = 'menu-' + subscription.id; // у каждой карточки свое меню
 
-  const date = document.createElement('p');
-  const formattedDate = new Date(subscription.nextPaymentDate).toLocaleDateString("fi-FI");
-  date.textContent = `Seuraava maksu: ${formattedDate}`;
+  // popover открывается сам через popovertarget, js не нужен
+  card.innerHTML = `
+    <button class="menu-btn" popovertarget="${menuId}" aria-label="Valikko">⋮</button>
+    <h2>${subscription.name}</h2>
+    <p>${subscription.price} € / ${cycle}</p>
+    <p>Seuraava maksu: ${date}</p>
+    <div class="menu" id="${menuId}" popover>
+      <button class="edit-btn">Muokkaa</button>
+      <button class="del-btn">Poista</button>
+    </div>
+  `;
 
-  // кнопка меню, popover открывается сам через popovertarget, js не нужен
-  const btn = document.createElement('button');
-  btn.textContent = '⋮';
-  btn.classList.add('menu-btn');
-  btn.setAttribute('aria-label', 'Valikko');
-  btn.setAttribute('popovertarget', 'menu-' + subscription.id);
-
-  // само меню, id у каждой карточки свой
-  const menu = document.createElement('div');
-  menu.id = 'menu-' + subscription.id;
-  menu.setAttribute('popover', '');
-  menu.classList.add('menu');
-
-  const editBtn = document.createElement('button');
-  editBtn.textContent = 'Muokkaa';
-
-  const delBtn = document.createElement('button');
-  delBtn.textContent = 'Poista';
-
-  editBtn.addEventListener('click', function() {
-    menu.hidePopover();
+  card.querySelector('.edit-btn').addEventListener('click', function() {
     openEdit(subscription);
   });
 
-  menu.append(editBtn, delBtn);
+  card.querySelector('.del-btn').addEventListener('click', function() {
+    deleteId = subscription.id;
+    deleteDialog.showModal();
+  });
 
-  card.append(btn, title, price, date, menu);
   return card;
 }
 
@@ -130,4 +117,23 @@ editForm.addEventListener('submit', async function(event) {
 
 document.querySelector('#edit-cancel').addEventListener('click', function() {
   editDialog.close();
+});
+
+// poista
+const deleteDialog = document.querySelector('#delete-dialog');
+let deleteId = null;
+
+document.querySelector('#delete-yes').addEventListener('click', async function() {
+  deleteDialog.close();
+  try {
+    await deleteSubscription(deleteId);
+    init();
+  } catch (error) {
+    errorBox.textContent = 'Tilauksen poistaminen epäonnistui.';
+    errorBox.hidden = false;
+  }
+});
+
+document.querySelector('#delete-no').addEventListener('click', function() {
+  deleteDialog.close();
 });
